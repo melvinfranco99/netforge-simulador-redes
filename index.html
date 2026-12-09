@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NetForge · Simulador de redes</title>
+<meta name="description" content="Videojuego para aprender redes: enciende equipos, conecta cables reales y configúralos por consola como en la vida real.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2311283b'/%3E%3Cpath d='M7 8h18v12h-5v5h-8v-5H7z' fill='%231d425a' stroke='%238bdafa' stroke-width='1.6'/%3E%3Ccircle cx='16' cy='17' r='2' fill='%2366dcff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="art-defs"></defs></svg>
+
+<header id="topbar">
+  <button id="top-logo" class="logo-btn" title="Inicio"></button>
+  <div id="mode-title"></div>
+  <div class="spacer"></div>
+  <div class="tb-group only-sandbox">
+    <button class="btn sm" id="btn-new" title="Red nueva">🗋 Nueva</button>
+    <button class="btn sm" id="btn-import" title="Importar red (.json)">📂 Abrir</button>
+    <button class="btn sm" id="btn-export" title="Exportar red (.json)">💾 Exportar</button>
+  </div>
+  <button class="btn sm only-mission" id="btn-missions">🎮 Misiones</button>
+  <button class="btn sm" id="btn-manual">📘 Manual</button>
+  <button class="btn sm" id="btn-settings" title="Ajustes">⚙️</button>
+  <button class="btn sm" id="btn-theme" title="Cambiar tema">🌙</button>
+  <button class="btn sm" id="btn-home" title="Menú principal">🏠</button>
+</header>
+
+<main>
+  <aside id="left">
+    <div class="side-h">Equipos <small>arrastra o haz clic</small></div>
+    <div id="palette"></div>
+  </aside>
+
+  <section id="stage">
+    <svg id="map" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="grid-s" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" class="grid-line"/></pattern>
+        <pattern id="grid" width="120" height="120" patternUnits="userSpaceOnUse"><rect width="120" height="120" fill="url(#grid-s)"/><path d="M120 0H0V120" fill="none" class="grid-line2"/></pattern>
+      </defs>
+      <rect x="-6000" y="-6000" width="12000" height="12000" fill="url(#grid)"/>
+      <g id="layer-cov"></g>
+      <g id="layer-links"></g>
+      <line id="rubber" stroke-width="4" stroke-dasharray="8 6" style="display:none" stroke-linecap="round"/>
+      <g id="layer-devs"></g>
+      <g id="layer-anim"></g>
+    </svg>
+    <div id="empty-hint">Arrastra equipos desde la izquierda · Elige un cable abajo para conectarlos</div>
+    <div id="hud" class="hidden"></div>
+    <div id="zoombar"><button id="btn-zout" title="Alejar">−</button><span id="zoomlbl">100%</span><button id="btn-zin" title="Acercar">+</button><button id="btn-fit" title="Encajar todo">⤢</button></div>
+    <div id="legend"><span><i class="led y"></i>Encendido</span><span><i class="led g"></i>Enlace / datos</span><span><i class="led r"></i>Sin comunicación</span></div>
+    <div id="windows"></div>
+  </section>
+
+  <aside id="inspector">
+    <div class="insp-h"><div id="insp-title"></div><button class="x" id="insp-close" title="Cerrar">✕</button></div>
+    <div id="insp-tabs"></div>
+    <div id="inspector-body"></div>
+  </aside>
+</main>
+
+<footer id="cablebar">
+  <div class="cb-l"><b>Cables</b><div id="cable-status">Elige un cable y haz clic en dos equipos</div></div>
+  <div id="cables"></div>
+</footer>
+
+<div id="home">
+  <div class="home-card">
+    <div id="home-logo"></div>
+    <p class="tagline">Aprende redes como en la vida real: <b>enciende</b> los equipos, <b>conecta</b> cada cable en su puerto y <b>configúralos</b> por consola.</p>
+    <div id="home-stats"></div>
+    <div class="home-btns">
+      <button class="btn primary big" id="btn-continue"></button>
+      <button class="btn primary big" id="btn-campaign2">🎮 Campaña <small>23 misiones de fácil a difícil</small></button>
+      <button class="btn big" id="btn-sandbox2">🧪 Modo libre <small>diseña tu propia red</small></button>
+      <button class="btn big" id="btn-manual2">📘 Manual <small>cables, puertos y comandos</small></button>
+    </div>
+    <div class="features">
+      <div><b>🔌 Físico real</b><span>RJ45, fibra LC/SC, consola, serie, coaxial, DAC, PoE…</span></div>
+      <div><b>💡 LEDs vivos</b><span>Amarillo = encendido · Verde = datos · Rojo = fallo</span></div>
+      <div><b>⌨️ CLI tipo IOS</b><span>Modos, abreviaturas, <code>?</code>, Tab, show, ping…</span></div>
+      <div><b>🧭 L2 + L3</b><span>VLAN, trunk, OSPF, DHCP, DNS, NAT, ACL, firewall, Wi-Fi, SSH</span></div>
+    </div>
+    <button class="linkish" id="btn-campaign" style="display:none"></button>
+    <button class="linkish" id="btn-sandbox" style="display:none"></button>
+  </div>
+</div>
+
+<div id="ctx"></div>
+<div id="toasts"></div>
+
+<script src="js/art.js"></script>
+<script src="js/catalog.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/cli.js"></script>
+<script src="js/missions.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
